@@ -16,15 +16,56 @@ class ReviewController extends Controller
         return Auth::id() ?? User::where('role', 'mahasiswa')->value('id') ?? 1;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $reviews = Review::with(['user', 'company.category'])
-            ->latest()
-            ->paginate(10);
+        $query = Review::with(['user', 'company.category']);
+
+        // Filter berdasarkan perusahaan
+        if ($request->filled('company_id')) {
+            $query->where('company_id', $request->company_id);
+        }
+
+        // Filter berdasarkan rating bintang (1-5)
+        if ($request->filled('rating')) {
+            $query->where('rating_overall', $request->rating);
+        }
+
+        // Filter berdasarkan peran penulis (mahasiswa / alumni)
+        if ($request->filled('role')) {
+            $query->whereHas('user', function ($q) use ($request) {
+                $q->where('role', $request->role);
+            });
+        }
+
+        // Pencarian kata kunci pada judul atau isi ulasan
+        if ($request->filled('search')) {
+            $keyword = $request->search;
+            $query->where(function ($q) use ($keyword) {
+                $q->where('title', 'like', "%{$keyword}%")
+                  ->orWhere('content', 'like', "%{$keyword}%");
+            });
+        }
+
+        // Urutkan: tertinggi, terendah, atau terbaru
+        if ($request->sort === 'highest') {
+            $query->orderByDesc('rating_overall');
+        } elseif ($request->sort === 'lowest') {
+            $query->orderBy('rating_overall');
+        } else {
+            $query->latest();
+        }
+
+        $reviews = $query->paginate(10)->withQueryString();
+
+        // Daftar perusahaan beserta rata-rata rating dan jumlah ulasan
+        $companies = Company::withCount('reviews')
+            ->withAvg('reviews', 'rating_overall')
+            ->orderBy('name')
+            ->get();
 
         $currentUserId = $this->currentUserId();
 
-        return view('reviews.index', compact('reviews', 'currentUserId'));
+        return view('reviews.index', compact('reviews', 'companies', 'currentUserId'));
     }
 
     public function create()

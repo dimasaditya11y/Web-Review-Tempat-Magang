@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ulasan Magang')
+@section('title', 'Eksplorasi Ulasan Magang')
 
 @push('styles')
 <style>
@@ -24,6 +24,107 @@
         margin-bottom: 0;
     }
 
+    .rm-section-heading {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--rm-ink);
+        margin-bottom: 0.85rem;
+    }
+
+    /* Ringkasan Perusahaan */
+    .rm-company-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        padding: 1rem 1.1rem;
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .rm-company-card:hover {
+        border-color: var(--rm-border-strong);
+        color: inherit;
+    }
+
+    .rm-company-card.is-active {
+        border-color: var(--rm-accent);
+        background-color: var(--rm-accent-soft);
+    }
+
+    .rm-company-card-name {
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        line-height: 1.3;
+        color: var(--rm-ink);
+        margin-bottom: 0.15rem;
+    }
+
+    .rm-company-card-city {
+        font-size: 0.825rem;
+        color: var(--rm-ink-muted);
+        margin-bottom: 0.85rem;
+    }
+
+    .rm-company-card-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.5rem;
+        padding-top: 0.65rem;
+        border-top: 1px solid var(--rm-surface-subtle);
+    }
+
+    .rm-company-avg {
+        font-size: 0.925rem;
+        font-weight: 600;
+        color: var(--rm-ink);
+    }
+
+    .rm-company-avg span {
+        color: var(--rm-ink-muted);
+        font-weight: 500;
+        font-size: 0.8rem;
+    }
+
+    .rm-company-count {
+        font-size: 0.8rem;
+        color: var(--rm-ink-muted);
+    }
+
+    /* Form Filter */
+    .rm-filter-card {
+        padding: 1rem 1.15rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .rm-filter-card .form-control,
+    .rm-filter-card .form-select {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-rm-dark {
+        background-color: var(--rm-ink);
+        border: 1px solid var(--rm-ink);
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: var(--rm-radius-sm);
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-rm-dark:hover,
+    .btn-rm-dark:focus {
+        background-color: #31312D;
+        border-color: #31312D;
+        color: #FFFFFF;
+    }
+
+    /* Kartu Ulasan */
     .rm-review-card {
         padding: 1.5rem;
         transition: border-color 0.15s ease;
@@ -166,13 +267,106 @@
 @section('content')
 <header class="rm-page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end gap-3">
     <div>
-        <h1 class="rm-page-title">Ulasan Magang</h1>
+        <h1 class="rm-page-title">Eksplorasi Ulasan Magang</h1>
         <p class="rm-page-desc">
             Baca pengalaman magang nyata dari mahasiswa, mulai dari budaya kerja, bimbingan mentor, hingga tugas harian di tiap perusahaan.
         </p>
     </div>
-    <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary text-nowrap">Tulis Ulasan</a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (Route::has('admin.reviews.index'))
+            <a href="{{ route('admin.reviews.index') }}" class="btn btn-rm-ghost text-nowrap">Panel Moderasi Admin</a>
+        @endif
+        <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary text-nowrap">Tulis Ulasan</a>
+    </div>
 </header>
+
+{{-- Ringkasan Rata-Rata Rating Perusahaan --}}
+@if ($companies->isNotEmpty())
+    <section class="mb-4" aria-label="Ringkasan rating perusahaan">
+        <h2 class="rm-section-heading">Rata-rata rating per perusahaan</h2>
+        <div class="row g-3">
+            @foreach ($companies as $comp)
+                @php
+                    $isSelectedCompany = (string) request('company_id') === (string) $comp->id;
+                    $companyFilterUrl = $isSelectedCompany
+                        ? route('reviews.index', request()->except(['company_id', 'page']))
+                        : route('reviews.index', array_merge(request()->except('page'), ['company_id' => $comp->id]));
+                @endphp
+                <div class="col-sm-6 col-md-4">
+                    <a href="{{ $companyFilterUrl }}" class="rm-card rm-company-card {{ $isSelectedCompany ? 'is-active' : '' }}">
+                        <div>
+                            <div class="rm-company-card-name">{{ $comp->name }}</div>
+                            <div class="rm-company-card-city">{{ $comp->city }}</div>
+                        </div>
+                        <div class="rm-company-card-meta">
+                            <span class="rm-company-avg rm-mono">
+                                {{ number_format($comp->reviews_avg_rating_overall ?? 0, 1) }}<span>/5</span>
+                            </span>
+                            <span class="rm-company-count">{{ $comp->reviews_count }} ulasan</span>
+                        </div>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
+
+{{-- Form Filter & Pencarian --}}
+<form method="GET" action="{{ route('reviews.index') }}" class="rm-card rm-filter-card" aria-label="Filter dan pencarian ulasan">
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input type="text"
+                   name="search"
+                   value="{{ request('search') }}"
+                   class="form-control"
+                   placeholder="Cari judul atau isi ulasan..."
+                   aria-label="Cari judul atau isi ulasan">
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <select name="company_id" class="form-select" aria-label="Filter perusahaan">
+                <option value="">Semua Perusahaan</option>
+                @foreach ($companies as $comp)
+                    <option value="{{ $comp->id }}" {{ (string) request('company_id') === (string) $comp->id ? 'selected' : '' }}>
+                        {{ $comp->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <select name="sort" class="form-select" aria-label="Urutkan ulasan">
+                <option value="">Urutkan: Terbaru</option>
+                <option value="highest" {{ request('sort') === 'highest' ? 'selected' : '' }}>Rating Tertinggi</option>
+                <option value="lowest" {{ request('sort') === 'lowest' ? 'selected' : '' }}>Rating Terendah</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <select name="rating" class="form-select" aria-label="Filter rating">
+                <option value="">Semua Rating</option>
+                @for ($i = 5; $i >= 1; $i--)
+                    <option value="{{ $i }}" {{ (string) request('rating') === (string) $i ? 'selected' : '' }}>
+                        {{ $i }} Bintang
+                    </option>
+                @endfor
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <select name="role" class="form-select" aria-label="Filter peran penulis">
+                <option value="">Semua Penulis</option>
+                <option value="mahasiswa" {{ request('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
+                <option value="alumni" {{ request('role') === 'alumni' ? 'selected' : '' }}>Alumni</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-rm-dark flex-grow-1">Terapkan Filter</button>
+            <a href="{{ route('reviews.index') }}" class="btn btn-rm-ghost">Reset</a>
+        </div>
+    </div>
+</form>
+
+{{-- Daftar Ulasan --}}
+@php
+    $hasActiveFilter = request()->anyFilled(['search', 'company_id', 'rating', 'role', 'sort']);
+@endphp
 
 <div class="d-flex flex-column gap-3">
     @forelse ($reviews as $review)
@@ -210,13 +404,13 @@
                     <span class="rm-author-role">{{ ucfirst($review->user->role) }}</span>
                     @if ($review->created_at)
                         <span>&middot;</span>
-                        <time datetime="{{ $review->created_at->toDateString() }}" class="rm-mono" style="font-size: 0.8rem;">
-                            {{ $review->created_at->format('d M Y') }}
+                        <time datetime="{{ $review->created_at->toDateString() }}" title="{{ $review->created_at->format('d M Y') }}">
+                            {{ $review->created_at->diffForHumans() }}
                         </time>
                     @endif
                 </div>
 
-                @if ($review->user_id === $currentUserId)
+                @if (!isset($currentUserId) || $review->user_id === $currentUserId)
                     <div class="d-flex align-items-center gap-1">
                         <a href="{{ route('reviews.edit', $review) }}" class="rm-action-link">Edit</a>
                         <form action="{{ route('reviews.destroy', $review) }}" method="POST"
@@ -231,11 +425,19 @@
         </article>
     @empty
         <div class="rm-card p-4 p-md-5">
-            <h2 class="h5 fw-bold mb-2">Belum ada ulasan magang</h2>
-            <p class="mb-3" style="color: var(--rm-ink-muted); max-width: 48ch;">
-                Jadilah yang pertama membagikan pengalaman magangmu agar mahasiswa lain mendapat gambaran sebelum melamar.
-            </p>
-            <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary">Tulis Ulasan Pertama</a>
+            @if ($hasActiveFilter)
+                <h2 class="h5 fw-bold mb-2">Tidak ada ulasan yang sesuai</h2>
+                <p class="mb-3" style="color: var(--rm-ink-muted); max-width: 48ch;">
+                    Coba ubah kata kunci atau hapus sebagian filter untuk melihat ulasan lainnya.
+                </p>
+                <a href="{{ route('reviews.index') }}" class="btn btn-rm-ghost">Reset Filter</a>
+            @else
+                <h2 class="h5 fw-bold mb-2">Belum ada ulasan magang</h2>
+                <p class="mb-3" style="color: var(--rm-ink-muted); max-width: 48ch;">
+                    Jadilah yang pertama membagikan pengalaman magangmu agar mahasiswa lain mendapat gambaran sebelum melamar.
+                </p>
+                <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary">Tulis Ulasan Pertama</a>
+            @endif
         </div>
     @endforelse
 </div>

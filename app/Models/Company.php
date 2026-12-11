@@ -28,4 +28,9 @@ class Company extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function averageRating(): float
+    {
+        return round((float) $this->reviews()->avg('rating_overall'), 1);
+    }
 }
