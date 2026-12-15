@@ -74,9 +74,10 @@
         .rm-navbar .nav-link {
             color: var(--rm-ink-muted);
             font-weight: 500;
-            font-size: 0.9375rem;
-            padding: 0.4rem 0.75rem;
+            font-size: 0.875rem;
+            padding: 0.35rem 0.6rem;
             border-radius: var(--rm-radius-sm);
+            white-space: nowrap;
             transition: color 0.15s ease, background-color 0.15s ease;
         }
 
@@ -228,9 +229,13 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
 
+    @php
+        $isAdmin = auth()->check() && auth()->user()->isAdmin();
+    @endphp
+
     <nav class="navbar navbar-expand-lg rm-navbar">
         <div class="container rm-container">
-            <a class="rm-brand me-4" href="{{ url('/') }}">ReviewMagang</a>
+            <a class="rm-brand me-3" href="{{ url('/') }}">ReviewMagang</a>
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -243,9 +248,11 @@
                         <a class="nav-link {{ request()->routeIs('reviews.*') ? 'active' : '' }}" href="{{ route('reviews.index') }}">Ulasan Magang</a>
                     </li>
                     @auth
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Ulasan Saya</a>
-                        </li>
+                        @if(!$isAdmin)
+                            <li class="nav-item">
+                                <a class="nav-link" href="#">Ulasan Saya</a>
+                            </li>
+                        @endif
                     @endauth
                 </ul>
 
@@ -260,9 +267,15 @@
                     @endguest
 
                     @auth
-                        @if(auth()->user()->isAdmin())
+                        @if($isAdmin)
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Kelola Ulasan</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Kelola Kategori</a>
                             </li>
                         @endif
 
@@ -307,4 +320,4 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-</html>
+</html>     
