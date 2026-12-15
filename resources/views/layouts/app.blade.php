@@ -246,51 +246,44 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#">Ulasan Saya</a>
                         </li>
-                        @if(auth()->user()->role === 'admin')
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">Panel Admin</a>
-                            </li>
-                        @endif
                     @endauth
                 </ul>
+
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
                     @guest
-                        @if (Route::has('login'))
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('login') }}">Masuk</a>
-                            </li>
-                        @endif
-                        @if (Route::has('register'))
-                            <li class="nav-item">
-                                <a class="btn btn-rm-ghost btn-sm ms-lg-1" href="{{ route('register') }}">Daftar</a>
-                            </li>
-                        @endif
-                    @else
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                {{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end border" style="border-color: var(--rm-border) !important;">
-                                @if (Route::has('logout'))
-                                    <li>
-                                        <form action="{{ route('logout') }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="dropdown-item text-danger">Keluar</button>
-                                        </form>
-                                    </li>
-                                @endif
-                            </ul>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-rm-ghost btn-sm ms-lg-1" href="{{ route('register') }}">Register</a>
                         </li>
                     @endguest
+
+                    @auth
+                        @if(auth()->user()->isAdmin())
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Kelola Ulasan</a>
+                            </li>
+                        @endif
+
+                        <li class="nav-item">
+                            <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-link nav-link text-danger text-decoration-none">
+                                    Logout ({{ auth()->user()->name }})
+                                </button>
+                            </form>
+                        </li>
+                    @endauth
                 </ul>
             </div>
         </div>
     </nav>
 
     <main class="container rm-container my-4 my-md-5 flex-grow-1">
-        @if (session('success'))
+        @if (session('success') || session('status'))
             <div class="alert rm-alert rm-alert-success alert-dismissible fade show mb-4" role="alert">
-                {{ session('success') }}
+                {{ session('success') ?? session('status') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         @endif
