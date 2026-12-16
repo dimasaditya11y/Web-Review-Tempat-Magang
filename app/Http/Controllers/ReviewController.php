@@ -4,18 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Review;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
-    // Helper sementara
-    private function currentUserId(): int
-    {
-        return Auth::id() ?? User::where('role', 'mahasiswa')->value('id') ?? 1;
-    }
-
     public function index(Request $request)
     {
         $query = Review::with(['user', 'company.category']);
@@ -63,9 +56,20 @@ class ReviewController extends Controller
             ->orderBy('name')
             ->get();
 
-        $currentUserId = $this->currentUserId();
+        // Bernilai null jika guest (belum login), sehingga tombol Edit/Hapus tidak muncul untuk guest
+        $currentUserId = Auth::id();
 
         return view('reviews.index', compact('reviews', 'companies', 'currentUserId'));
+    }
+
+    public function myReviews()
+    {
+        $reviews = Review::with(['company.category', 'user'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
+
+        return view('reviews.my', compact('reviews'));
     }
 
     public function create()
@@ -83,7 +87,7 @@ class ReviewController extends Controller
             'content'        => 'required|string|min:20',
         ]);
 
-        $userId = $this->currentUserId();
+        $userId = Auth::id();
 
         // Cegah 1 user mengulas perusahaan yang sama lebih dari sekali
         $alreadyReviewed = Review::where('user_id', $userId)
@@ -105,7 +109,7 @@ class ReviewController extends Controller
 
     public function edit(Review $review)
     {
-        if ($review->user_id !== $this->currentUserId()) {
+        if ($review->user_id !== Auth::id()) {
             abort(403, 'Anda tidak berhak mengedit ulasan ini.');
         }
 
@@ -115,7 +119,7 @@ class ReviewController extends Controller
 
     public function update(Request $request, Review $review)
     {
-        if ($review->user_id !== $this->currentUserId()) {
+        if ($review->user_id !== Auth::id()) {
             abort(403, 'Anda tidak berhak memperbarui ulasan ini.');
         }
 
@@ -134,7 +138,7 @@ class ReviewController extends Controller
 
     public function destroy(Review $review)
     {
-        if ($review->user_id !== $this->currentUserId()) {
+        if ($review->user_id !== Auth::id()) {
             abort(403, 'Anda tidak berhak menghapus ulasan ini.');
         }
 

@@ -10,6 +10,7 @@
 
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.reviews.index') }}" class="btn btn-rm-primary">Kelola Semua Ulasan</a>
+        <a href="{{ route('admin.companies.index') }}" class="btn btn-rm-primary">Kelola Data Perusahaan</a>
         <a href="{{ route('admin.categories.index') }}" class="btn btn-rm-primary">Kelola Kategori Magang</a>
         <a href="{{ url('/') }}" class="btn btn-rm-ghost">Lihat Beranda Utama</a>
     </div>

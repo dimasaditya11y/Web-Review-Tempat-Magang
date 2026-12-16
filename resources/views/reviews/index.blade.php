@@ -273,10 +273,19 @@
         </p>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
-        @if (Route::has('admin.reviews.index'))
-            <a href="{{ route('admin.reviews.index') }}" class="btn btn-rm-ghost text-nowrap">Panel Moderasi Admin</a>
-        @endif
-        <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary text-nowrap">Tulis Ulasan</a>
+        @guest
+            <a href="{{ route('login') }}" class="btn btn-rm-primary text-nowrap">Tulis Ulasan</a>
+        @endguest
+
+        @auth
+            @if (auth()->user()->isAdmin())
+                @if (Route::has('admin.reviews.index'))
+                    <a href="{{ route('admin.reviews.index') }}" class="btn btn-rm-ghost text-nowrap">Panel Moderasi Admin</a>
+                @endif
+            @else
+                <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary text-nowrap">Tulis Ulasan</a>
+            @endif
+        @endauth
     </div>
 </header>
 
@@ -410,7 +419,7 @@
                     @endif
                 </div>
 
-                @if (!isset($currentUserId) || $review->user_id === $currentUserId)
+                @if (auth()->check() && $review->user_id === $currentUserId)
                     <div class="d-flex align-items-center gap-1">
                         <a href="{{ route('reviews.edit', $review) }}" class="rm-action-link">Edit</a>
                         <form action="{{ route('reviews.destroy', $review) }}" method="POST"
@@ -436,7 +445,14 @@
                 <p class="mb-3" style="color: var(--rm-ink-muted); max-width: 48ch;">
                     Jadilah yang pertama membagikan pengalaman magangmu agar mahasiswa lain mendapat gambaran sebelum melamar.
                 </p>
-                <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary">Tulis Ulasan Pertama</a>
+                @guest
+                    <a href="{{ route('login') }}" class="btn btn-rm-primary">Tulis Ulasan Pertama</a>
+                @endguest
+                @auth
+                    @if (!auth()->user()->isAdmin())
+                        <a href="{{ route('reviews.create') }}" class="btn btn-rm-primary">Tulis Ulasan Pertama</a>
+                    @endif
+                @endauth
             @endif
         </div>
     @endforelse

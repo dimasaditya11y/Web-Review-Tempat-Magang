@@ -247,10 +247,13 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('reviews.*') ? 'active' : '' }}" href="{{ route('reviews.index') }}">Ulasan Magang</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('companies.*') ? 'active' : '' }}" href="{{ route('companies.index') }}">Perusahaan</a>
+                    </li>
                     @auth
                         @if(!$isAdmin)
                             <li class="nav-item">
-                                <a class="nav-link" href="#">Ulasan Saya</a>
+                                <a class="nav-link {{ request()->routeIs('my-reviews') ? 'active' : '' }}" href="{{ route('my-reviews') }}">Ulasan Saya</a>
                             </li>
                         @endif
                     @endauth
@@ -273,6 +276,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Kelola Ulasan</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.companies.*') ? 'active' : '' }}" href="{{ route('admin.companies.index') }}">Kelola Perusahaan</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Kelola Kategori</a>
@@ -320,4 +326,4 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-</html>     
+</html>

@@ -128,6 +128,10 @@
                     @endforeach
                 </select>
                 @error('company_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="form-text mt-1">
+                    Perusahaan tempatmu magang belum ada di daftar?
+                    <a href="{{ route('companies.create') }}" class="fw-semibold text-decoration-none" style="color: var(--rm-accent);">Ajukan profil perusahaan baru</a>.
+                </div>
             </div>
 
             @php
