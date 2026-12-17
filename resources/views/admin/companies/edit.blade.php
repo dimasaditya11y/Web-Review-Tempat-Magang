@@ -85,9 +85,24 @@
                     @enderror
                 </div>
 
+                <div class="mb-4 p-3 rounded" style="background-color: var(--rm-surface-subtle); border: 1px solid var(--rm-border);">
+                    <div class="form-check mb-0">
+                        <input type="hidden" name="is_verified" value="0">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               value="1"
+                               id="is_verified"
+                               name="is_verified"
+                               {{ old('is_verified', $company->is_verified) ? 'checked' : '' }}>
+                        <label class="form-check-label fw-semibold" for="is_verified">
+                            Verifikasi perusahaan ini agar tampil di katalog publik
+                        </label>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-end gap-2">
                     <a href="{{ route('admin.companies.index') }}" class="btn btn-rm-ghost">Batal</a>
-                    <button type="submit" class="btn btn-rm-primary">Simpan & Verifikasi Perubahan</button>
+                    <button type="submit" class="btn btn-rm-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>

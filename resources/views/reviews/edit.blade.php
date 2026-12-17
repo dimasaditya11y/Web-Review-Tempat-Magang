@@ -21,6 +21,26 @@
         color: var(--rm-ink);
     }
 
+    .rm-form-section {
+        padding-top: 1.5rem;
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--rm-border);
+    }
+
+    .rm-form-section-title {
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--rm-ink);
+        margin-bottom: 0.2rem;
+    }
+
+    .rm-form-section-desc {
+        font-size: 0.875rem;
+        color: var(--rm-ink-muted);
+        margin-bottom: 1.15rem;
+    }
+
     .rm-rating-grid {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -85,10 +105,6 @@
     }
 
     @media (max-width: 575.98px) {
-        .rm-rating-grid {
-            grid-template-columns: repeat(5, 1fr);
-        }
-
         .rm-rating-label {
             align-items: center;
             padding: 0.6rem 0.25rem;
@@ -104,90 +120,198 @@
 
 @section('content')
 <div class="rm-form-wrap">
-    <a href="{{ route('reviews.index') }}" class="rm-back-link">&larr; Kembali ke daftar ulasan</a>
+    <a href="{{ route('my-reviews') }}" class="rm-back-link">&larr; Kembali ke ulasan saya</a>
 
     <header class="mb-4">
         <h1 class="h2 fw-bold mb-1">Edit Ulasan Magang</h1>
         <p class="mb-0" style="color: var(--rm-ink-muted);">
-            Perbarui detail ulasanmu agar informasi tetap akurat dan relevan.
+            Perbarui detail ulasanmu. Setelah disimpan, ulasan akan masuk antrean verifikasi ulang Admin.
         </p>
     </header>
 
     <div class="rm-card p-4 p-md-4">
-        <form action="{{ route('reviews.update', $review) }}" method="POST">
+        <form action="{{ route('reviews.update', $review) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
-            <div class="mb-4">
-                <label for="company_id" class="form-label">Perusahaan</label>
-                <select id="company_id" name="company_id" class="form-select @error('company_id') is-invalid @enderror" required>
-                    @foreach ($companies as $company)
-                        <option value="{{ $company->id }}" {{ old('company_id', $review->company_id) == $company->id ? 'selected' : '' }}>
-                            {{ $company->name }} ({{ $company->city }})
-                        </option>
-                    @endforeach
-                </select>
-                @error('company_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
+            {{-- Bagian 1: Informasi Dasar & Rating --}}
+            <div>
+                <h2 class="rm-form-section-title">Informasi Umum &amp; Penilaian</h2>
+                <p class="rm-form-section-desc">Periksa kembali perusahaan, rating, dan ringkasan ulasan.</p>
 
-            @php
-                $ratingLabels = [
-                    1 => 'Sangat kurang',
-                    2 => 'Kurang',
-                    3 => 'Cukup',
-                    4 => 'Baik',
-                    5 => 'Sangat baik',
-                ];
-                $selectedRating = (int) old('rating_overall', $review->rating_overall);
-            @endphp
-            <div class="mb-4">
-                <label class="form-label d-block">Penilaian Keseluruhan</label>
-                <div class="rm-rating-grid" role="radiogroup" aria-label="Penilaian Keseluruhan 1 sampai 5">
-                    @foreach ($ratingLabels as $value => $label)
-                        <div class="rm-rating-option">
-                            <input type="radio"
-                                   id="rating_{{ $value }}"
-                                   name="rating_overall"
-                                   value="{{ $value }}"
-                                   {{ $selectedRating === $value ? 'checked' : '' }}
-                                   required>
-                            <label for="rating_{{ $value }}" class="rm-rating-label">
-                                <span class="rm-rating-num rm-mono">{{ $value }}/5</span>
-                                <span class="rm-rating-text">{{ $label }}</span>
-                            </label>
-                        </div>
-                    @endforeach
+                <div class="mb-3">
+                    <label for="company_id" class="form-label">Perusahaan</label>
+                    <select id="company_id" name="company_id" class="form-select @error('company_id') is-invalid @enderror" required>
+                        @foreach ($companies as $company)
+                            <option value="{{ $company->id }}" {{ (string) old('company_id', $review->company_id) === (string) $company->id ? 'selected' : '' }}>
+                                {{ $company->name }} ({{ $company->city }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('company_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
-                @error('rating_overall') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+
+                @php
+                    $ratingLabels = [
+                        1 => 'Sangat kurang',
+                        2 => 'Kurang',
+                        3 => 'Cukup',
+                        4 => 'Baik',
+                        5 => 'Sangat baik',
+                    ];
+                    $selectedRating = (int) old('rating_overall', $review->rating_overall);
+                @endphp
+                <div class="mb-3">
+                    <label class="form-label d-block">Penilaian Keseluruhan</label>
+                    <div class="rm-rating-grid" role="radiogroup" aria-label="Penilaian Keseluruhan 1 sampai 5">
+                        @foreach ($ratingLabels as $value => $label)
+                            <div class="rm-rating-option">
+                                <input type="radio"
+                                       id="rating_{{ $value }}"
+                                       name="rating_overall"
+                                       value="{{ $value }}"
+                                       {{ $selectedRating === $value ? 'checked' : '' }}
+                                       required>
+                                <label for="rating_{{ $value }}" class="rm-rating-label">
+                                    <span class="rm-rating-num rm-mono">{{ $value }}/5</span>
+                                    <span class="rm-rating-text">{{ $label }}</span>
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                    @error('rating_overall') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Judul Ulasan</label>
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           maxlength="150"
+                           value="{{ old('title', $review->title) }}"
+                           class="form-control @error('title') is-invalid @enderror"
+                           required>
+                    <div class="form-text">Maksimal 150 karakter.</div>
+                    @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="mb-0">
+                    <label for="content" class="form-label">Isi Ulasan</label>
+                    <textarea id="content"
+                              name="content"
+                              rows="4"
+                              class="form-control @error('content') is-invalid @enderror"
+                              required>{{ old('content', $review->content) }}</textarea>
+                    <div class="form-text">Minimal 20 karakter.</div>
+                    @error('content') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
             </div>
 
-            <div class="mb-4">
-                <label for="title" class="form-label">Judul Ulasan</label>
-                <input type="text"
-                       id="title"
-                       name="title"
-                       maxlength="150"
-                       value="{{ old('title', $review->title) }}"
-                       class="form-control @error('title') is-invalid @enderror"
-                       required>
-                <div class="form-text">Maksimal 150 karakter.</div>
-                @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            {{-- Bagian 2: Informasi Syarat & Kualifikasi Magang --}}
+            <div class="rm-form-section">
+                <h2 class="rm-form-section-title">Informasi Syarat &amp; Kualifikasi Magang</h2>
+                <p class="rm-form-section-desc">Perbarui detail posisi, skema kerja, dan kualifikasi magang.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label for="position" class="form-label">Posisi Magang</label>
+                        <input type="text"
+                               id="position"
+                               name="position"
+                               maxlength="120"
+                               value="{{ old('position', $review->position) }}"
+                               class="form-control @error('position') is-invalid @enderror"
+                               required>
+                        @error('position') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="work_scheme" class="form-label">Skema Kerja</label>
+                        <select id="work_scheme" name="work_scheme" class="form-select @error('work_scheme') is-invalid @enderror" required>
+                            <option value="">Pilih skema kerja</option>
+                            @foreach (\App\Models\Review::WORK_SCHEMES as $scheme)
+                                <option value="{{ $scheme }}" {{ old('work_scheme', $review->work_scheme) === $scheme ? 'selected' : '' }}>
+                                    {{ $scheme }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('work_scheme') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="academic_requirements" class="form-label">Syarat Akademik</label>
+                        <textarea id="academic_requirements"
+                                  name="academic_requirements"
+                                  rows="2"
+                                  class="form-control @error('academic_requirements') is-invalid @enderror"
+                                  required>{{ old('academic_requirements', $review->academic_requirements) }}</textarea>
+                        @error('academic_requirements') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="required_documents" class="form-label">Dokumen / Portofolio</label>
+                        <textarea id="required_documents"
+                                  name="required_documents"
+                                  rows="2"
+                                  class="form-control @error('required_documents') is-invalid @enderror"
+                                  required>{{ old('required_documents', $review->required_documents) }}</textarea>
+                        @error('required_documents') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="hard_skills" class="form-label">Hard Skill yang Dibutuhkan</label>
+                        <textarea id="hard_skills"
+                                  name="hard_skills"
+                                  rows="2"
+                                  class="form-control @error('hard_skills') is-invalid @enderror"
+                                  required>{{ old('hard_skills', $review->hard_skills) }}</textarea>
+                        @error('hard_skills') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="selection_stages" class="form-label">Tahapan Seleksi</label>
+                        <textarea id="selection_stages"
+                                  name="selection_stages"
+                                  rows="2"
+                                  class="form-control @error('selection_stages') is-invalid @enderror"
+                                  required>{{ old('selection_stages', $review->selection_stages) }}</textarea>
+                        @error('selection_stages') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                </div>
             </div>
 
-            <div class="mb-4">
-                <label for="content" class="form-label">Isi Ulasan</label>
-                <textarea id="content"
-                          name="content"
-                          rows="5"
-                          class="form-control @error('content') is-invalid @enderror"
-                          required>{{ old('content', $review->content) }}</textarea>
-                <div class="form-text">Minimal 20 karakter.</div>
-                @error('content') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            {{-- Bagian 4: Bukti Magang --}}
+            <div class="rm-form-section">
+                <h2 class="rm-form-section-title">Bukti Pengalaman Magang</h2>
+                <p class="rm-form-section-desc">
+                    Biarkan kosong jika tidak ingin mengganti bukti magang yang sudah diunggah.
+                </p>
+
+                @if ($review->proof_path)
+                    <div class="mb-3 p-3 rounded d-flex flex-wrap justify-content-between align-items-center gap-2"
+                         style="background-color: var(--rm-surface-subtle); border: 1px solid var(--rm-border);">
+                        <span class="small" style="color: var(--rm-ink);">Bukti magang saat ini sudah terunggah.</span>
+                        <a href="{{ asset('storage/' . $review->proof_path) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-rm-ghost">
+                            Lihat Bukti &#8599;
+                        </a>
+                    </div>
+                @endif
+
+                <div class="mb-4">
+                    <label for="proof" class="form-label">Ganti File Bukti Magang (Opsional)</label>
+                    <input type="file"
+                           id="proof"
+                           name="proof"
+                           accept=".jpg,.jpeg,.png,.pdf"
+                           class="form-control @error('proof') is-invalid @enderror">
+                    <div class="form-text">Format JPG, PNG, atau PDF. Ukuran maksimal 2 MB.</div>
+                    @error('proof') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2 pt-2 border-top" style="border-color: var(--rm-surface-subtle) !important;">
+            <div class="d-flex flex-wrap align-items-center gap-2 pt-3 border-top" style="border-color: var(--rm-surface-subtle) !important;">
                 <button type="submit" class="btn btn-rm-primary">Perbarui Ulasan</button>
-                <a href="{{ route('reviews.index') }}" class="btn btn-rm-ghost">Batal</a>
+                <a href="{{ route('my-reviews') }}" class="btn btn-rm-ghost">Batal</a>
             </div>
         </form>
     </div>

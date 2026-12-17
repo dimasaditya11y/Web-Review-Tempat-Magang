@@ -25,6 +25,7 @@ class UpdateCompanyRequest extends FormRequest
             'city'        => ['required', 'string', 'max:255'],
             'website'     => ['nullable', 'url', 'max:255'],
             'description' => ['required', 'string', 'min:15'],
+            'is_verified' => ['sometimes', 'boolean'],
         ];
     }
 

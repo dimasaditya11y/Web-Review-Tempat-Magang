@@ -35,12 +35,12 @@
                         <td>{{ $index + 1 }}</td>
                         <td class="fw-semibold">{{ $category->name }}</td>
                         <td class="text-muted">{{ $category->description ?: '-' }}</td>
-                        <td class="text-end">
-                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-rm-ghost">Edit</a>
                             <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                <button type="submit" class="btn btn-sm btn-rm-danger-ghost">Hapus</button>
                             </form>
                         </td>
                     </tr>

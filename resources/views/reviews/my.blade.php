@@ -1,6 +1,3 @@
-<div>
-    <!-- Let all your things have their places; let each part of your business have its time. - Benjamin Franklin -->
-</div>
 @extends('layouts.app')
 
 @section('title', 'Ulasan Saya')
@@ -60,6 +57,32 @@
         border-radius: 4px;
     }
 
+    .rm-status-tag {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.15rem 0.55rem;
+        border-radius: 4px;
+        border: 1px solid transparent;
+    }
+
+    .rm-status-approved {
+        background-color: var(--rm-success-soft);
+        border-color: #BBF7D0;
+        color: var(--rm-success);
+    }
+
+    .rm-status-pending {
+        background-color: #FEF9C3;
+        border-color: #FDE047;
+        color: #854D0E;
+    }
+
+    .rm-status-rejected {
+        background-color: var(--rm-danger-soft);
+        border-color: #FECACA;
+        color: var(--rm-danger);
+    }
+
     .rm-review-title {
         font-size: 1.2rem;
         font-weight: 700;
@@ -71,7 +94,7 @@
         color: #2B2A27;
         max-width: 68ch;
         white-space: pre-line;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1rem;
     }
 
     .rm-rating-box {
@@ -171,7 +194,7 @@
     <div>
         <h1 class="rm-page-title">Ulasan Saya</h1>
         <p class="rm-page-desc">
-            Daftar semua ulasan pengalaman magang yang pernah kamu tulis ({{ $reviews->total() }} ulasan).
+            Riwayat semua ulasan pengalaman magang yang pernah kamu kirim beserta status verifikasinya ({{ $reviews->total() }} ulasan).
         </p>
     </div>
     <div>
@@ -191,6 +214,9 @@
                         @if ($review->company->category)
                             <span class="rm-category-tag">{{ $review->company->category->name }}</span>
                         @endif
+                        <span class="rm-status-tag rm-status-{{ $review->status ?? 'pending' }}">
+                            {{ $review->statusLabel() }}
+                        </span>
                     </div>
                     <h2 class="rm-review-title">{{ $review->title }}</h2>
                 </div>
@@ -207,7 +233,15 @@
                 </div>
             </div>
 
+            @if ($review->status === \App\Models\Review::STATUS_REJECTED && $review->rejection_reason)
+                <div class="p-3 rounded mb-3 small" style="background-color: var(--rm-danger-soft); border: 1px solid #FECACA; color: var(--rm-danger);">
+                    <strong>Alasan penolakan Admin:</strong> {{ $review->rejection_reason }}
+                </div>
+            @endif
+
             <p class="rm-review-content">{{ $review->content }}</p>
+
+            @include('reviews._details', ['review' => $review])
 
             <footer class="rm-review-footer">
                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -218,6 +252,12 @@
                         <time datetime="{{ $review->created_at->toDateString() }}" title="{{ $review->created_at->format('d M Y') }}">
                             {{ $review->created_at->diffForHumans() }}
                         </time>
+                    @endif
+                    @if ($review->proof_path)
+                        <span>&middot;</span>
+                        <a href="{{ asset('storage/' . $review->proof_path) }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-medium" style="color: var(--rm-accent);">
+                            Bukti Magang &#8599;
+                        </a>
                     @endif
                 </div>
 

@@ -11,27 +11,29 @@ class HomeController extends Controller
     public function index()
     {
         $stats = [
-            'companies'  => Company::count(),
-            'reviews'    => Review::count(),
+            'companies'  => Company::verified()->count(),
+            'reviews'    => Review::approved()->count(),
             'categories' => Category::count(),
         ];
 
-        $categories = Category::withCount('companies')
+        $categories = Category::withCount(['companies' => fn ($q) => $q->verified()])
             ->orderBy('name')
             ->get();
 
-        // 6 perusahaan teratas berdasarkan rata-rata rating & jumlah ulasan
-        $featuredCompanies = Company::with('category')
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating_overall')
+        // 6 perusahaan terverifikasi teratas berdasarkan rata-rata rating & jumlah ulasan terverifikasi
+        $featuredCompanies = Company::verified()
+            ->with('category')
+            ->withCount(['reviews as reviews_count' => fn ($q) => $q->approved()])
+            ->withAvg(['reviews as reviews_avg_rating_overall' => fn ($q) => $q->approved()], 'rating_overall')
             ->orderByDesc('reviews_avg_rating_overall')
             ->orderByDesc('reviews_count')
             ->orderBy('name')
             ->take(6)
             ->get();
 
-        // 3 ulasan magang terbaru sebagai pratinjau di beranda
-        $latestReviews = Review::with(['user', 'company.category'])
+        // 3 ulasan magang terverifikasi terbaru sebagai pratinjau di beranda
+        $latestReviews = Review::approved()
+            ->with(['user', 'company.category'])
             ->latest()
             ->take(3)
             ->get();

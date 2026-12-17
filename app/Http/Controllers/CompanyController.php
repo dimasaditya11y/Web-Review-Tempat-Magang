@@ -6,14 +6,16 @@ use App\Http\Requests\StoreCompanyRequest;
 use App\Models\Category;
 use App\Models\Company;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CompanyController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Company::with('category')
-            ->withCount('reviews')
-            ->withAvg('reviews', 'rating_overall');
+        $query = Company::verified()
+            ->with('category')
+            ->withCount(['reviews as reviews_count' => fn ($q) => $q->approved()])
+            ->withAvg(['reviews as reviews_avg_rating_overall' => fn ($q) => $q->approved()], 'rating_overall');
 
         if ($request->filled('search')) {
             $keyword = trim($request->search);
@@ -48,22 +50,46 @@ class CompanyController extends Controller
 
     public function store(StoreCompanyRequest $request)
     {
-        Company::create($request->validated());
+        $data = $request->validated();
+        $data['is_verified'] = false;
+
+        Company::create($data);
 
         return redirect()->route('companies.index')
-            ->with('status', 'Profil perusahaan baru berhasil diajukan.');
+            ->with('status', 'Profil perusahaan baru berhasil diajukan dan sedang menunggu verifikasi Admin.');
     }
 
-    public function show(Company $company)
+    public function show(Request $request, Company $company)
     {
-        $company->load('category')->loadCount('reviews');
+        if (! $company->is_verified && ! (Auth::check() && Auth::user()->isAdmin())) {
+            abort(404);
+        }
 
-        $reviews = $company->reviews()
-            ->with('user')
-            ->latest()
-            ->paginate(5)
-            ->withQueryString();
+        $company->load('category')
+            ->loadCount(['reviews as reviews_count' => fn ($q) => $q->approved()]);
 
+        $reviewQuery = $company->approvedReviews()->with('user');
+
+        // Filter berdasarkan rating spesifik (1-5)
+        if ($request->filled('rating')) {
+            $reviewQuery->where('rating_overall', $request->rating);
+        }
+
+        // Filter berdasarkan status penulis (mahasiswa / alumni)
+        if ($request->filled('role') && in_array($request->role, ['mahasiswa', 'alumni'], true)) {
+            $reviewQuery->whereHas('user', fn ($q) => $q->where('role', $request->role));
+        }
+
+        // Urutkan berdasarkan rating tertinggi, terendah, atau terbaru
+        if ($request->sort === 'highest') {
+            $reviewQuery->orderByDesc('rating_overall')->latest();
+        } elseif ($request->sort === 'lowest') {
+            $reviewQuery->orderBy('rating_overall')->latest();
+        } else {
+            $reviewQuery->latest();
+        }
+
+        $reviews = $reviewQuery->paginate(5)->withQueryString();
         $averageRating = $company->averageRating();
 
         return view('companies.show', compact('company', 'reviews', 'averageRating'));

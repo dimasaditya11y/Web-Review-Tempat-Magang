@@ -5,7 +5,7 @@
 @push('styles')
 <style>
     .rm-hero {
-        padding: 1.5rem 0 2rem;
+        padding: 0 0 2rem;
         border-bottom: 1px solid var(--rm-border);
     }
 

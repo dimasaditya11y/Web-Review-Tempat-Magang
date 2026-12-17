@@ -100,9 +100,13 @@
         margin-bottom: 1.5rem;
     }
 
-    .rm-filter-card .form-control,
-    .rm-filter-card .form-select {
+    .rm-filter-card .form-control {
         padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .rm-filter-card .form-select {
+        padding: 0.5rem 2.25rem 0.5rem 0.75rem;
         font-size: 0.9rem;
     }
 
@@ -406,6 +410,8 @@
             </div>
 
             <p class="rm-review-content">{{ $review->content }}</p>
+
+            @include('reviews._details', ['review' => $review])
 
             <footer class="rm-review-footer">
                 <div class="d-flex flex-wrap align-items-center gap-2">

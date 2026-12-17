@@ -45,9 +45,12 @@ Route::middleware('auth')->group(function () {
         })->name('dashboard');
 
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('/reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
+        Route::patch('/reviews/{review}/reject', [AdminReviewController::class, 'reject'])->name('reviews.reject');
         Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
+        Route::patch('/companies/{company}/verify', [AdminCompanyController::class, 'verify'])->name('companies.verify');
         Route::resource('companies', AdminCompanyController::class)->except(['show']);
     });
 });

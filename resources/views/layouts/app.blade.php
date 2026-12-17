@@ -28,6 +28,10 @@
             --rm-radius-sm: 6px;
         }
 
+        html {
+            scrollbar-gutter: stable;
+        }
+
         body {
             background-color: var(--rm-bg);
             color: var(--rm-ink);
@@ -87,6 +91,40 @@
             background-color: var(--rm-surface-subtle);
         }
 
+        .rm-navbar .dropdown-menu {
+            background-color: var(--rm-surface);
+            border: 1px solid var(--rm-border);
+            border-radius: var(--rm-radius);
+            padding: 0.35rem;
+        }
+
+        .rm-navbar .dropdown-item {
+            color: var(--rm-ink);
+            border-radius: var(--rm-radius-sm);
+            padding: 0.45rem 0.75rem;
+            font-weight: 500;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .rm-navbar .dropdown-item:hover,
+        .rm-navbar .dropdown-item:focus {
+            background-color: var(--rm-surface-subtle);
+            color: var(--rm-ink);
+        }
+
+        .rm-navbar .dropdown-item.active,
+        .rm-navbar .dropdown-item:active {
+            background-color: var(--rm-accent-soft);
+            color: var(--rm-accent);
+            font-weight: 600;
+        }
+
+        .rm-navbar .dropdown-item.text-danger:hover,
+        .rm-navbar .dropdown-item.text-danger:active {
+            background-color: var(--rm-danger-soft);
+            color: var(--rm-danger);
+        }
+
         /* Buttons */
         .btn-rm-primary {
             background-color: var(--rm-accent);
@@ -123,6 +161,29 @@
             color: var(--rm-ink);
         }
 
+        .btn-rm-danger-ghost {
+            background-color: transparent;
+            border: 1px solid var(--rm-border-strong);
+            color: var(--rm-danger);
+            font-weight: 500;
+            font-size: 0.9375rem;
+            padding: 0.55rem 1.05rem;
+            border-radius: var(--rm-radius-sm);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-rm-danger-ghost:hover {
+            background-color: var(--rm-danger-soft);
+            border-color: #FECACA;
+            color: var(--rm-danger);
+        }
+
+        .btn-rm-ghost.btn-sm,
+        .btn-rm-danger-ghost.btn-sm {
+            font-size: 0.825rem;
+            padding: 0.3rem 0.65rem;
+        }
+
         /* Surfaces & Cards */
         .rm-card {
             background-color: var(--rm-surface);
@@ -138,8 +199,7 @@
             margin-bottom: 0.4rem;
         }
 
-        .form-control,
-        .form-select {
+        .form-control {
             background-color: var(--rm-surface);
             border: 1px solid var(--rm-border-strong);
             border-radius: var(--rm-radius-sm);
@@ -148,8 +208,38 @@
             font-size: 0.95rem;
         }
 
+        .form-control::placeholder {
+            color: #9C988C;
+            opacity: 1;
+        }
+
+        .form-select {
+            background-color: var(--rm-surface);
+            border: 1px solid var(--rm-border-strong);
+            border-radius: var(--rm-radius-sm);
+            color: var(--rm-ink);
+            padding: 0.6rem 2.25rem 0.6rem 0.8rem;
+            font-size: 0.95rem;
+            text-overflow: ellipsis;
+        }
+
+        .form-select.form-select-sm {
+            padding: 0.38rem 2rem 0.38rem 0.65rem;
+            font-size: 0.875rem;
+        }
+
         .form-control:focus,
         .form-select:focus {
+            border-color: var(--rm-ink);
+            box-shadow: 0 0 0 3px rgba(24, 24, 22, 0.08);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--rm-accent);
+            border-color: var(--rm-accent);
+        }
+
+        .form-check-input:focus {
             border-color: var(--rm-ink);
             box-shadow: 0 0 0 3px rgba(24, 24, 22, 0.08);
         }
@@ -271,27 +361,61 @@
 
                     @auth
                         @if($isAdmin)
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">Kelola Ulasan</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.companies.*') ? 'active' : '' }}" href="{{ route('admin.companies.index') }}">Kelola Perusahaan</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Kelola Kategori</a>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle {{ request()->routeIs('admin.*') ? 'active' : '' }}"
+                                   href="#"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Panel Admin
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="border-color: var(--rm-border); font-size: 0.9rem;">
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                                            Dashboard Admin
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
+                                            Kelola Ulasan
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('admin.companies.*') ? 'active' : '' }}" href="{{ route('admin.companies.index') }}">
+                                            Kelola Perusahaan
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">
+                                            Kelola Kategori
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
                         @endif
 
-                        <li class="nav-item">
-                            <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-link nav-link text-danger text-decoration-none">
-                                    Logout ({{ auth()->user()->name }})
-                                </button>
-                            </form>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                {{ auth()->user()->name }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="border-color: var(--rm-border); font-size: 0.9rem;">
+                                <li>
+                                    <span class="dropdown-item-text small" style="color: var(--rm-ink-muted);">
+                                        Masuk sebagai <strong>{{ ucfirst(auth()->user()->role) }}</strong>
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
                         </li>
                     @endauth
                 </ul>

@@ -25,14 +25,14 @@
 
     {{-- Filter Admin --}}
     <form method="GET" action="{{ route('admin.companies.index') }}" class="row g-2 mb-4">
-        <div class="col-md-5">
+        <div class="col-md-6">
             <input type="text"
                    name="search"
                    value="{{ request('search') }}"
                    class="form-control"
                    placeholder="Cari nama perusahaan atau kota...">
         </div>
-        <div class="col-sm-6 col-md-4">
+        <div class="col-md-6">
             <select name="category_id" class="form-select">
                 <option value="">Semua Kategori</option>
                 @foreach ($categories as $category)
@@ -42,9 +42,20 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-sm-6 col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-rm-primary flex-grow-1">Filter</button>
-            <a href="{{ route('admin.companies.index') }}" class="btn btn-rm-ghost">Reset</a>
+        <div class="col-md-6">
+            <select name="status" class="form-select">
+                <option value="">Semua Status</option>
+                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>
+                    Menunggu Verifikasi ({{ $pendingCount ?? 0 }})
+                </option>
+                <option value="verified" {{ request('status') === 'verified' ? 'selected' : '' }}>
+                    Terverifikasi
+                </option>
+            </select>
+        </div>
+        <div class="col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-rm-primary flex-grow-1">Terapkan Filter</button>
+            <a href="{{ route('admin.companies.index') }}" class="btn btn-rm-ghost text-nowrap">Reset</a>
         </div>
     </form>
 
@@ -52,23 +63,20 @@
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th style="width: 55px;">No</th>
+                    <th style="width: 50px;">No</th>
                     <th>Nama Perusahaan</th>
                     <th>Kategori</th>
                     <th>Kota</th>
-                    <th>Website</th>
+                    <th>Status</th>
                     <th class="text-center">Ulasan</th>
-                    <th class="text-end" style="width: 220px;">Aksi</th>
+                    <th class="text-end" style="width: 260px;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($companies as $index => $company)
                     <tr>
                         <td>{{ $companies->firstItem() + $index }}</td>
-                        <td>
-                            <div class="fw-semibold">{{ $company->name }}</div>
-                            <small class="text-muted">{{ \Illuminate\Support\Str::limit($company->description, 55) }}</small>
-                        </td>
+                        <td class="fw-semibold">{{ $company->name }}</td>
                         <td>
                             <span class="badge" style="background-color: var(--rm-surface-subtle); color: var(--rm-ink);">
                                 {{ $company->category->name ?? '-' }}
@@ -76,25 +84,37 @@
                         </td>
                         <td>{{ $company->city }}</td>
                         <td>
-                            @if ($company->website)
-                                <a href="{{ $company->website }}" target="_blank" rel="noopener noreferrer" class="small">
-                                    Kunjungi &#8599;
-                                </a>
+                            @if ($company->is_verified)
+                                <span class="badge" style="background-color: var(--rm-success-soft); color: var(--rm-success); border: 1px solid #BBF7D0; font-weight: 500;">
+                                    Terverifikasi
+                                </span>
                             @else
-                                <span class="text-muted">-</span>
+                                <span class="badge" style="background-color: #FEF9C3; color: #854D0E; border: 1px solid #FDE047; font-weight: 500;">
+                                    Menunggu Verifikasi
+                                </span>
                             @endif
                         </td>
                         <td class="text-center">{{ $company->reviews_count }}</td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('companies.show', $company) }}" class="btn btn-sm btn-outline-secondary">Lihat</a>
-                            <a href="{{ route('admin.companies.edit', $company) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            @if (! $company->is_verified)
+                                <form action="{{ route('admin.companies.verify', $company) }}"
+                                      method="POST"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Verifikasi perusahaan {{ $company->name }} agar tampil di katalog publik?')">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-success">Verifikasi</button>
+                                </form>
+                            @endif
+                            <a href="{{ route('companies.show', $company) }}" class="btn btn-sm btn-rm-ghost">Lihat</a>
+                            <a href="{{ route('admin.companies.edit', $company) }}" class="btn btn-sm btn-rm-ghost">Edit</a>
                             <form action="{{ route('admin.companies.destroy', $company) }}"
                                   method="POST"
                                   class="d-inline"
                                   onsubmit="return confirm('Yakin ingin menghapus perusahaan {{ $company->name }}?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                <button type="submit" class="btn btn-sm btn-rm-danger-ghost">Hapus</button>
                             </form>
                         </td>
                     </tr>

@@ -27,11 +27,18 @@ class AdminCompanyController extends Controller
             $query->where('category_id', $request->category_id);
         }
 
-        // Urutkan terbaru di atas agar pengajuan perusahaan baru mudah ditinjau Admin
-        $companies = $query->latest()->paginate(10)->withQueryString();
-        $categories = Category::orderBy('name')->get();
+        if ($request->status === 'pending') {
+            $query->where('is_verified', false);
+        } elseif ($request->status === 'verified') {
+            $query->where('is_verified', true);
+        }
 
-        return view('admin.companies.index', compact('companies', 'categories'));
+        // Pengajuan belum terverifikasi tampil lebih dulu, lalu terbaru di atas
+        $companies = $query->orderBy('is_verified')->latest()->paginate(10)->withQueryString();
+        $categories = Category::orderBy('name')->get();
+        $pendingCount = Company::where('is_verified', false)->count();
+
+        return view('admin.companies.index', compact('companies', 'categories', 'pendingCount'));
     }
 
     public function create()
@@ -42,10 +49,13 @@ class AdminCompanyController extends Controller
 
     public function store(StoreCompanyRequest $request)
     {
-        Company::create($request->validated());
+        $data = $request->validated();
+        $data['is_verified'] = true;
+
+        Company::create($data);
 
         return redirect()->route('admin.companies.index')
-            ->with('status', 'Data perusahaan baru berhasil ditambahkan.');
+            ->with('status', 'Data perusahaan baru berhasil ditambahkan dan terverifikasi.');
     }
 
     public function edit(Company $company)
@@ -56,10 +66,21 @@ class AdminCompanyController extends Controller
 
     public function update(UpdateCompanyRequest $request, Company $company)
     {
-        $company->update($request->validated());
+        $data = $request->validated();
+        $data['is_verified'] = $request->boolean('is_verified');
+
+        $company->update($data);
 
         return redirect()->route('admin.companies.index')
-            ->with('status', 'Data perusahaan berhasil diperbarui dan diverifikasi.');
+            ->with('status', 'Data perusahaan berhasil diperbarui.');
+    }
+
+    public function verify(Company $company)
+    {
+        $company->update(['is_verified' => true]);
+
+        return redirect()->route('admin.companies.index')
+            ->with('status', "Perusahaan {$company->name} berhasil diverifikasi dan tayang di katalog publik.");
     }
 
     public function destroy(Company $company)
