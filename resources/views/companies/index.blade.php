@@ -26,11 +26,7 @@
     </div>
 </div>
 
-@if (session('status'))
-    <div class="alert alert-success">{{ session('status') }}</div>
-@endif
-
-{{-- Filter & Pencarian --}}
+{{-- Filter, Pencarian & Pengurutan --}}
 <form method="GET" action="{{ route('companies.index') }}" class="rm-card p-3 mb-4">
     <div class="row g-2">
         <div class="col-md-5">
@@ -50,9 +46,28 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-sm-6 col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-rm-primary flex-grow-1">Cari</button>
-            <a href="{{ route('companies.index') }}" class="btn btn-rm-ghost">Reset</a>
+        <div class="col-sm-6 col-md-3">
+            @php $currentSort = request('sort') ?: 'name'; @endphp
+            <select name="sort" class="form-select">
+                <option value="name" {{ $currentSort === 'name' ? 'selected' : '' }}>Urutkan: Nama A–Z</option>
+                <option value="highest" {{ $currentSort === 'highest' ? 'selected' : '' }}>Rating Tertinggi</option>
+                <option value="most_reviewed" {{ $currentSort === 'most_reviewed' ? 'selected' : '' }}>Ulasan Terbanyak</option>
+                <option value="latest" {{ $currentSort === 'latest' ? 'selected' : '' }}>Terbaru</option>
+            </select>
+        </div>
+        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
+            <div class="small" style="color: var(--rm-ink-muted);">
+                @if ($companies->total() > 0)
+                    Menampilkan <strong style="color: var(--rm-ink);">{{ $companies->firstItem() }}–{{ $companies->lastItem() }}</strong>
+                    dari <strong style="color: var(--rm-ink);">{{ $companies->total() }}</strong> perusahaan
+                @else
+                    Tidak ada hasil yang cocok
+                @endif
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ route('companies.index') }}" class="btn btn-sm btn-rm-ghost">Reset</a>
+                <button type="submit" class="btn btn-sm btn-rm-primary">Cari</button>
+            </div>
         </div>
     </div>
 </form>
@@ -103,14 +118,19 @@
                 <p class="mb-3 mx-auto" style="color: var(--rm-ink-muted); max-width: 48ch;">
                     Data perusahaan yang dicari tidak ditemukan atau belum ada profil perusahaan yang ditambahkan.
                 </p>
-                @guest
-                    <a href="{{ route('login') }}" class="btn btn-rm-primary">Ajukan Perusahaan Pertama</a>
-                @endguest
-                @auth
-                    @if (!auth()->user()->isAdmin())
-                        <a href="{{ route('companies.create') }}" class="btn btn-rm-primary">Ajukan Perusahaan Pertama</a>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    @if (request()->hasAny(['search', 'category_id', 'sort']))
+                        <a href="{{ route('companies.index') }}" class="btn btn-rm-ghost">Reset Filter</a>
                     @endif
-                @endauth
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-rm-primary">Ajukan Perusahaan Pertama</a>
+                    @endguest
+                    @auth
+                        @if (!auth()->user()->isAdmin())
+                            <a href="{{ route('companies.create') }}" class="btn btn-rm-primary">Ajukan Perusahaan Pertama</a>
+                        @endif
+                    @endauth
+                </div>
             </div>
         </div>
     @endforelse

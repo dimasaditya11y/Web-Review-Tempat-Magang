@@ -5,13 +5,12 @@ use App\Http\Controllers\Admin\AdminReviewController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama (menggunakan layouts/app.blade.php)
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Halaman Utama
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Daftar Ulasan Magang & Direktori Perusahaan (Publik — bisa diakses tanpa login)
 Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');

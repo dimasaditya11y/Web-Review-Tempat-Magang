@@ -16,7 +16,7 @@ class CompanyController extends Controller
             ->withAvg('reviews', 'rating_overall');
 
         if ($request->filled('search')) {
-            $keyword = $request->search;
+            $keyword = trim($request->search);
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
                   ->orWhere('city', 'like', "%{$keyword}%");
@@ -27,7 +27,14 @@ class CompanyController extends Controller
             $query->where('category_id', $request->category_id);
         }
 
-        $companies = $query->orderBy('name')->paginate(9)->withQueryString();
+        match ($request->sort) {
+            'highest'       => $query->orderByDesc('reviews_avg_rating_overall')->orderBy('name'),
+            'most_reviewed' => $query->orderByDesc('reviews_count')->orderBy('name'),
+            'latest'        => $query->latest(),
+            default         => $query->orderBy('name'),
+        };
+
+        $companies = $query->paginate(9)->withQueryString();
         $categories = Category::orderBy('name')->get();
 
         return view('companies.index', compact('companies', 'categories'));
@@ -49,7 +56,16 @@ class CompanyController extends Controller
 
     public function show(Company $company)
     {
-        $company->load(['category', 'reviews.user']);
-        return view('companies.show', compact('company'));
+        $company->load('category')->loadCount('reviews');
+
+        $reviews = $company->reviews()
+            ->with('user')
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
+
+        $averageRating = $company->averageRating();
+
+        return view('companies.show', compact('company', 'reviews', 'averageRating'));
     }
 }
